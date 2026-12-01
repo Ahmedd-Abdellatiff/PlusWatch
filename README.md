@@ -35,6 +35,21 @@ The project is built using three separate services managed through Docker Compos
 - Store monitoring results in the database.
 - API health check endpoint.
 
+## Quick start
+
+```bash
+make install    # install dependencies
+make check      # run tests and security checks
+make up         # start the application on http://localhost:8000
+
+curl -X POST http://localhost:8000/websites/ \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Example","url":"https://example.com"}'
+
+make logs       # view application logs
+make clean      # stop containers and clean up
+
+
 ## Project Structure
 
 ```text
