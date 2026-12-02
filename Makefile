@@ -26,7 +26,7 @@ lint: ## Lint, format check, security scan
 	$(BIN)/bandit -q -r app
 
 test: ## Run tests
-	$(BIN)/pytest -q
+	PYTHONPATH=. $(BIN)/pytest -q
 
 check: lint test ## Everything CI runs on code
 

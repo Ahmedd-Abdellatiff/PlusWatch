@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-import app.monitor as monitor
+from app import monitor
 
 
 class FakeQuery:
