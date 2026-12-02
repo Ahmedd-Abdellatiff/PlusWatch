@@ -1,8 +1,8 @@
 import time
 
+from app import models
 from app.config import settings
 from app.database import SessionLocal
-from app import models
 from app.health import check_website
 
 
@@ -11,9 +11,7 @@ def monitor_websites():
 
     try:
         websites = (
-            db.query(models.Website)
-            .filter(models.Website.is_active == True)
-            .all()
+            db.query(models.Website).filter(models.Website.is_active == True).all()
         )
 
         for website in websites:
@@ -25,9 +23,7 @@ def monitor_websites():
                 website_id=website.id,
                 status_code=result["status_code"],
                 response_time=(
-                    int(response_time * 1000)
-                    if response_time is not None
-                    else None
+                    int(response_time * 1000) if response_time is not None else None
                 ),
                 is_up=result["status"] == "up",
             )

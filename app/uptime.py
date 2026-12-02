@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -6,13 +6,12 @@ from app.models import WebsiteCheck
 
 
 def calculate_uptime(db: Session, website_id: int, days: int = 30):
-    start_date = datetime.now(timezone.utc) - timedelta(days=days)
+    start_date = datetime.now(UTC) - timedelta(days=days)
 
     checks = (
         db.query(WebsiteCheck)
         .filter(
-            WebsiteCheck.website_id == website_id,
-            WebsiteCheck.checked_at >= start_date
+            WebsiteCheck.website_id == website_id, WebsiteCheck.checked_at >= start_date
         )
         .all()
     )

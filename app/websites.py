@@ -5,31 +5,17 @@ from app.database import get_db
 from app.models import Website
 from app.schemas import WebsiteCreate, WebsiteResponse
 
-
 router = APIRouter(prefix="/websites", tags=["Websites"])
 
 
 @router.post("/", response_model=WebsiteResponse)
-def create_website(
-    website: WebsiteCreate,
-    db: Session = Depends(get_db)
-):
-    existing_website = (
-        db.query(Website)
-        .filter(Website.url == str(website.url))
-        .first()
-    )
+def create_website(website: WebsiteCreate, db: Session = Depends(get_db)):
+    existing_website = db.query(Website).filter(Website.url == str(website.url)).first()
 
     if existing_website:
-        raise HTTPException(
-            status_code=400,
-            detail="Website already exists"
-        )
+        raise HTTPException(status_code=400, detail="Website already exists")
 
-    new_website = Website(
-        name=website.name,
-        url=str(website.url)
-    )
+    new_website = Website(name=website.name, url=str(website.url))
 
     db.add(new_website)
     db.commit()
@@ -44,41 +30,23 @@ def get_websites(db: Session = Depends(get_db)):
 
 
 @router.get("/{website_id}", response_model=WebsiteResponse)
-def get_website(
-    website_id: int,
-    db: Session = Depends(get_db)
-):
-    website = db.query(Website).filter(
-        Website.id == website_id
-    ).first()
+def get_website(website_id: int, db: Session = Depends(get_db)):
+    website = db.query(Website).filter(Website.id == website_id).first()
 
     if not website:
-        raise HTTPException(
-            status_code=404,
-            detail="Website not found"
-        )
+        raise HTTPException(status_code=404, detail="Website not found")
 
     return website
 
 
 @router.delete("/{website_id}")
-def delete_website(
-    website_id: int,
-    db: Session = Depends(get_db)
-):
-    website = db.query(Website).filter(
-        Website.id == website_id
-    ).first()
+def delete_website(website_id: int, db: Session = Depends(get_db)):
+    website = db.query(Website).filter(Website.id == website_id).first()
 
     if not website:
-        raise HTTPException(
-            status_code=404,
-            detail="Website not found"
-        )
+        raise HTTPException(status_code=404, detail="Website not found")
 
     db.delete(website)
     db.commit()
 
-    return {
-        "message": "Website deleted successfully"
-    }
+    return {"message": "Website deleted successfully"}
