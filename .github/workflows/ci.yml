@@ -58,7 +58,7 @@ jobs:
           context: .
           load: true
           push: false
-          tags: scan
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sacn
           labels: ${{ steps.meta.outputs.labels }} 
 
       - name: Trivy image scan   #scan image after build image
