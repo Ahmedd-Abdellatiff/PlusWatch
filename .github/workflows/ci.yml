@@ -16,9 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7
       - name: Setup Python
-        uses: actions/setup-python@v7.1.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  #v7.1.0
         with:
           python-version: "3.14"
           cache: "pip"
@@ -32,13 +32,17 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     needs: lint-tests
-
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_NAME: ${{ github.repository }}  
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Set lowercase image name
+        run: echo "IMAGE_NAME=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
       - name: Login to GHCR
-        uses: docker/login-action@v4.8.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  #v.4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -46,12 +50,29 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v6.2.0
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  #v6.2.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
 
-      - name: Build and Push Docker Image
-        uses: docker/build-push-action@v7.4.0
+      - name: Bulid Image for sacanning    #build image 
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  #v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:scan
+          labels: ${{ steps.meta.outputs.labels }} 
+
+      - name: Trivy image scan   #scan image after build image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  #v0.36.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:scan
+          severity: 'CRITICAL,HIGH' 
+          ignore-unfixed: true 
+          exit-code: '1'
+
+      - name: Build and Push Docker Image   #push image to GitHub registry
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  #v7.4.0 
         with:
           context: .
           push: ${{ github.event_name != 'pull_request' }}
