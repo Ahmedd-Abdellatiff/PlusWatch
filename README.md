@@ -1,103 +1,121 @@
-# PulseWatch
+# PlusWatch — a website monitoring system
 
-### Website Monitoring System
+A website monitoring system built with Python, FastAPI, and PostgreSQL.
 
-PulseWatch is a containerized website monitoring system built with Python and FastAPI.
+PlusWatch allows users to register websites and monitor their availability. The worker checks registered websites, tracks their status and response time, and stores monitoring results in PostgreSQL.
 
-The application allows users to register websites and monitor their availability. It checks whether each website is up or down, measures response time, and stores monitoring results for later reference.
+The application runs using Docker Compose and is also deployed to Kubernetes.
 
-## Architecture
+```text
+             ┌──────────────┐
+ browser ───▶│     API      │──────┐
+             │   FastAPI    │      │
+             └──────────────┘      ▼
+                              ┌───────────┐
+             ┌──────────────┐ │           │
+             │    Worker    │▶│ PostgreSQL│
+             │ Website      │ │           │
+             │ Monitoring   │ └───────────┘
+             └──────┬───────┘
+                    │
+                    ▼
+              External Websites
+```
 
-The project is built using three separate services managed through Docker Compose:
-
-- **API:** Handles website registration, retrieval, deletion, and exposes REST API endpoints using FastAPI.
-- **Worker:** Handles website monitoring and executes health checks against registered websites.
-- **Database:** Stores website information and monitoring results.
-
-## Tech Stack
-
-- Python
-- FastAPI
-- PostgreSQL
-- SQLAlchemy
-- Docker
-- Docker Compose
-
-## Features
-
-- Add and manage monitored websites.
-- Retrieve all registered websites.
-- Retrieve website details by ID.
-- Delete registered websites.
-- Check website availability (UP/DOWN).
-- Measure HTTP response time.
-- Track HTTP status codes.
-- Store monitoring results in the database.
-- API health check endpoint.
+The API and Worker use the same application image with different commands.
 
 ## Quick start
 
+Requirements: Docker, Docker Compose, and Make.
+
 ```bash
-make install    # install dependencies
-make check      # run tests and security checks
-make up         # start the application on http://localhost:8000
+make install   # install dependencies
+make check     # run tests and security checks
+make up        # start the application on localhost:8000
 
 curl -X POST http://localhost:8000/websites/ \
   -H "Content-Type: application/json" \
   -d '{"name":"Example","url":"https://example.com"}'
 
-make logs       # view application logs
-make clean      # stop containers and clean up
+make logs      # watch application logs
+make clean     # stop containers and clean up
+```
 
+Open the API documentation:
 
-## Project Structure
+http://localhost:8000/docs
 
-```text
-PulseWatch/
-│
-├── app/
-│   ├── main.py
-│   ├── database.py
-│   ├── models.py
-│   ├── schemas.py
-│   ├── health.py
-│   └── monitor.py
-│
-├── tests/
-│
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-├── .gitignore
-└── README.md
+## Kubernetes
 
-## Accessing the Application
+PlusWatch is also deployed to a Kubernetes cluster.
 
-After starting the application with Docker Compose, you can access the following endpoints:
+The deployment includes:
 
-| Endpoint | Description |
-|---|---|
-| `http://localhost:8000/docs` | Interactive API documentation using Swagger UI. |
-| `http://localhost:8000/health` | Check application and database health. |
-| `http://localhost:8000/websites/` | Retrieve all registered websites. |
+- API Deployment (1 replica)
+- Worker Deployment (1 replica)
+- PostgreSQL StatefulSet (1 replica)
+- API Service (NodePort)
+- Database Headless Service
+- Persistent Volume Claim (1Gi)
+- Kubernetes Secret for database credentials
+- Liveness and Readiness Probes
+- CPU and Memory requests and limits
 
-### Managing Websites
+Deploy the resources:
 
-Using the Swagger documentation, you can:
+```bash
+kubectl apply -f kubernetes/namespace.yaml
+kubectl apply -f kubernetes/secret.yaml
+kubectl apply -f kubernetes/db-service.yaml
+kubectl apply -f kubernetes/db-statefulset.yaml
+kubectl apply -f kubernetes/api-service.yaml
+kubectl apply -f kubernetes/api-deployment.yaml
+kubectl apply -f kubernetes/worker-deployment.yaml
+```
 
-- Register a new website for monitoring.
-- View all registered websites.
-- Retrieve website details by ID.
-- Delete a website.
+Check the deployment:
 
-### Monitoring
+```bash
+kubectl get pods -n pluswatch
+kubectl get services -n pluswatch
+kubectl get pvc -n pluswatch
+```
 
-The Worker service is responsible for checking registered websites, tracking their availability (UP/DOWN), and measuring response time.
+Access the API using port forwarding:
 
-Monitoring results are stored in the database.
+```bash
+kubectl port-forward -n pluswatch service/api 8000:8000
+```
 
----
+API documentation: http://localhost:8000/docs
+
+## Configuration
+
+The application uses environment variables for its runtime configuration.
+
+| Variable | Value in Kubernetes | Purpose |
+|---|---|---|
+| `DATABASE_URL` | From `db-secrets` | PostgreSQL connection URL |
+| `CHECK_INTERVAL` | `60` | Time between monitoring checks |
+| `REQUEST_TIMEOUT` | `10` | HTTP request timeout |
+
+Database credentials are provided through Kubernetes Secrets and are not stored in the README.
+
+## Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` | Application health check |
+| `GET` | `/websites/` | Retrieve registered websites |
+| `POST` | `/websites/` | Register a website |
+| `GET` | `/websites/{id}` | Retrieve website details |
+| `DELETE` | `/websites/{id}` | Delete a website |
+| `GET` | `/docs` | Interactive API documentation |
+
+## Technologies
+
+Python · FastAPI · PostgreSQL · SQLAlchemy · Docker · Docker Compose · Kubernetes · GitHub Container Registry
 
 ## Author
 
-**Ahmed AbdelLatif**
+Ahmed AbdelLatif
