@@ -28,4 +28,4 @@ htmlcov/
 *.log
 
 # secrets
-secrets.ymal
+secrets.yml
