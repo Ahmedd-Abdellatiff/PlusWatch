@@ -14,7 +14,6 @@ from app.telemetry import (
     shutdown_telemetry,
 )
 
-
 logger = logging.getLogger(__name__)
 
 

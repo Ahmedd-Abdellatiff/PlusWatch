@@ -13,7 +13,6 @@ from app.telemetry import setup_api_telemetry, shutdown_telemetry
 from app.uptime import calculate_uptime
 from app.websites import router as websites_router
 
-
 logger = logging.getLogger(__name__)
 
 templates = Jinja2Templates(directory="app/templates")

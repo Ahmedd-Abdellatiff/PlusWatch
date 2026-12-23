@@ -3,26 +3,24 @@ import logging
 import os
 
 from opentelemetry import metrics, trace
-from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
-    OTLPSpanExporter,
+from opentelemetry.exporter.otlp.proto.grpc.log_exporter import (
+    OTLPLogExporter,
 )
 from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import (
     OTLPMetricExporter,
 )
-from opentelemetry.exporter.otlp.proto.grpc.log_exporter import (
-    OTLPLogExporter,
+from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
+    OTLPSpanExporter,
 )
-
-from opentelemetry.sdk.resources import Resource
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
-
+from opentelemetry.instrumentation.logging.handler import LoggingHandler
 from opentelemetry.logs import set_logger_provider
 from opentelemetry.sdk.logs import LoggerProvider
 from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
-from opentelemetry.instrumentation.logging.handler import LoggingHandler
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 logger = logging.getLogger(__name__)
 
@@ -177,6 +175,7 @@ def setup_api_telemetry(app):
     from opentelemetry.instrumentation.sqlalchemy import (
         SQLAlchemyInstrumentor,
     )
+
     from app.database import engine
 
     tracer_provider, meter_provider = configure_telemetry(
@@ -206,6 +205,7 @@ def setup_worker_telemetry():
     from opentelemetry.instrumentation.sqlalchemy import (
         SQLAlchemyInstrumentor,
     )
+
     from app.database import engine
 
     tracer_provider, _ = configure_telemetry(
