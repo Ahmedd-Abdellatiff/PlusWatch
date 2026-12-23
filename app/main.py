@@ -1,3 +1,5 @@
+
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -7,8 +9,12 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.database import Base, engine, get_db
+from app.telemetry import setup_api_telemetry, shutdown_telemetry
 from app.uptime import calculate_uptime
 from app.websites import router as websites_router
+
+
+logger = logging.getLogger(__name__)
 
 templates = Jinja2Templates(directory="app/templates")
 
@@ -16,22 +22,31 @@ templates = Jinja2Templates(directory="app/templates")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
-    yield
+
+    logger.info("PlusWatch API started")
+
+    try:
+        yield
+    finally:
+        logger.info("PlusWatch API stopping")
+        shutdown_telemetry()
 
 
 app = FastAPI(
-    title="Pulse Watch",
+    title="PlusWatch",
     description="Website Monitoring and Uptime Tracking System",
     version="1.0.0",
     lifespan=lifespan,
 )
+
+# Configure Traces, Metrics and Logs.
+setup_api_telemetry(app)
 
 app.include_router(websites_router)
 
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request, db: Session = Depends(get_db)):
-
     websites = db.query(models.Website).all()
     dashboard_data = []
 
@@ -66,7 +81,6 @@ def website_details(
     request: Request,
     db: Session = Depends(get_db),
 ):
-
     website = (
         db.query(models.Website)
         .filter(models.Website.id == website_id)
@@ -106,5 +120,5 @@ def website_details(
 async def health_check():
     return {
         "status": "healthy",
-        "application": "Pulse Watch",
+        "application": "PlusWatch",
     }

@@ -29,3 +29,17 @@ htmlcov/
 
 # secrets
 secrets.yml
+
+# Helm dependencies
+monitoring/charts/
+
+# Generated Helm files
+monitoring/**/rendered.yaml
+monitoring/**/rendered.yam
+monitoring/**/default-values.yaml
+
+# Helm packages
+*.tgz
+
+# Kubernetes local config
+*.kubeconfig

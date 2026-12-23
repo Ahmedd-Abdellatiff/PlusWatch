@@ -77,5 +77,37 @@ jobs:
           context: .
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}     
-        
+          labels: ${{ steps.meta.outputs.labels }}  
+
+  build-and-push-helm-chart:
+    name: Build and Push Helm Chart
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v5..1.0
+        with:
+          version: v3.22.2
+
+      - name: Helm Lint
+        run: helm lint charts/pluswatch
+
+      - name: Helm Package
+        run: helm package charts/pluswatch
+
+      - name: Login to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io \
+            --username "${{ github.actor }}" \
+            --password-stdin
+
+      - name: Build and Push Helm Chart
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          helm push pluswatch-0.1.0.tgz \
+            oci://ghcr.io/${OWNER}/charts

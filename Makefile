@@ -50,3 +50,18 @@ ps: ## Show running services and memory usage
 
 clean: ## Stop the stack and delete data
 	$(COMPOSE) down -v
+
+# Helm targets (chart lives in charts/pluswatch)
+RELEASE ?= pluswatch
+NAMESPACE ?= pluswatch
+CHART ?= charts/pluswatch
+
+helm-lint: ## Lint and render the Helm chart
+	helm lint $(CHART)
+	helm template $(RELEASE) $(CHART) -n $(NAMESPACE) > /dev/null
+
+helm-install: ## Install/upgrade the stack via Helm (override: ARGS="--set ...")
+	helm upgrade --install $(RELEASE) $(CHART) -n $(NAMESPACE) --create-namespace $(ARGS)
+
+helm-uninstall: ## Remove the Helm release (PVC is kept)
+	helm uninstall $(RELEASE) -n $(NAMESPACE)	

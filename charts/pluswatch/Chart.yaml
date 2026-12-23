@@ -1,0 +1,6 @@
+apiVersion: v2
+name: pluswatch
+description: Website Monitoring and Uptime Tracking System
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

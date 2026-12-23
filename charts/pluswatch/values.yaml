@@ -1,0 +1,55 @@
+api:
+  replicaCount: 1
+
+  image:
+    repository: ghcr.io/ahmedd-abdellatiff/pluswatch
+    tag: main
+    pullPolicy: IfNotPresent
+
+  checkInterval: 60
+  requestTimeout: 10
+
+  service:
+    type: NodePort
+    port: 8000
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+worker:
+  replicaCount: 1
+
+  image:
+    repository: ghcr.io/ahmedd-abdellatiff/pluswatch
+    tag: main
+    pullPolicy: IfNotPresent
+
+  checkInterval: 60
+  requestTimeout: 10
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+database:
+  enabled: true
+  existingSecret: db-secrets
+  dbName: pluswatch
+
+  image:
+    repository: postgres
+    tag: "16"
+
+  storage: 1Gi
+
+otel:
+  endpoint: "http://otel-collector.monitoring.svc.cluster.local:4317"
